@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rutina</title>
+<meta name="description" content="Rutina: registro de comidas con calorías y macros, sueño, peso, altura e importación de entrenos del gimnasio.">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rutina">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--ac:#1f6feb;--bd:#e2e5ec;--warn:#fff4d6;--warnTx:#7a5300}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b5;--ac:#5b9bff;--bd:#2c3340;--warn:#3a2f14;--warnTx:#ffd98a}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:16px 16px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+#fecha{color:var(--mut);text-transform:capitalize}
+nav{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;padding:9px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;cursor:pointer}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:0 16px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);max-width:100%}
+input[type=text],input:not([type]){width:100%}
+button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
+button.x{background:none;color:var(--mut);padding:0 6px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+ul{list-style:none;padding:0;margin:8px 0}
+li{padding:7px 0;border-bottom:1px solid var(--bd);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+li small{color:var(--mut)}
+.muted{color:var(--mut);font-size:13px}
+.aviso{background:var(--warn);color:var(--warnTx);border-radius:12px;padding:10px 12px;margin:8px 16px 0}
+.pend{border:1px dashed var(--bd);border-radius:10px;padding:10px;margin:8px 0}
+.pend input{width:90px;margin:4px 4px 4px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px}
+[hidden]{display:none!important}
+/* Estilo profesional */
+:root{--bg:#0b0d12;--card:#151921;--tx:#f2f4f8;--mut:#8b93a7;--ac:#22c55e;--bd:#242a36;--warn:#2a2412;--warnTx:#f5c76b}
+@media (prefers-color-scheme:light){:root{--bg:#f3f4f7;--card:#ffffff;--tx:#111418;--mut:#646c7d;--ac:#16a34a;--bd:#e3e6ec;--warn:#fff6dc;--warnTx:#7a5300}}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:20px 18px 14px}
+h1{font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#fecha{font-size:13px}
+nav{background:var(--card);border-bottom:1px solid var(--bd);padding:0 10px;gap:4px}
+nav button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mut);font-weight:600;padding:12px 6px}
+nav button.on{background:transparent;color:var(--ac);border-bottom-color:var(--ac)}
+main{max-width:640px;margin:0 auto;padding:6px 14px 48px}
+.card{border-radius:16px;padding:18px;border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700}
+button{border-radius:10px;font-weight:600;padding:11px 16px;background:var(--ac);color:#06130a}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+input,select{border-radius:10px;padding:11px 12px}
+li{border-bottom:1px solid var(--bd)}
+.aviso{border-radius:12px;border:1px solid var(--warnTx)}
+</style>
+</head>
+<body>
+<header><h1>Rutina</h1><span id="fecha"></span></header>
+<div id="aviso"></div>
+<nav>
+  <button data-t="hoy" class="on">Hoy</button>
+  <button data-t="cuerpo">Mi cuerpo</button>
+  <button data-t="gym">Gimnasio</button>
+  <button data-t="ajustes">Ajustes</button>
+</nav>
+<main>
+  <section id="t-hoy">
+    <div class="card">
+      <h2>Comidas de hoy</h2>
+      <input type="text" id="comida-txt" placeholder="Ej: 200 g pollo, 150 g arroz, 2 huevos, 1 plátano">
+      <div class="row"><button id="add-comida">Añadir</button><span class="muted">Separa los alimentos con comas. Si pones solo el nombre, cuenta 100 g (o 1 unidad si la conozco).</span></div>
+      <div id="pendientes"></div>
+      <ul id="lista-comidas"></ul>
+      <p id="totales" class="muted"></p>
+    </div>
+    <div class="card" id="foto-card" hidden>
+      <h2>Analizar foto de la comida</h2>
+      <div class="row"><input type="file" id="foto" accept="image/*" hidden><input type="file" id="foto-cam" accept="image/*" capture="environment" hidden><button id="foto-cam-btn">Hacer foto</button><button id="foto-gal-btn" class="sec">Galería</button></div>
+      <p id="foto-out" class="muted"></p>
+      <button id="foto-add" hidden>Añadir a comidas de hoy</button>
+    </div>
+    <div class="card">
+      <h2>Sueño</h2>
+      <div class="row">
+        <label>Me acosté<input type="time" id="s-ini"></label>
+        <label>Me levanté<input type="time" id="s-fin"></label>
+        <button id="save-sueno">Guardar</button>
+      </div>
+      <p id="sueno-out" class="muted"></p>
+    </div>
+  </section>
+
+  <section id="t-cuerpo" hidden>
+    <div class="card">
+      <h2>Mis datos</h2>
+      <div class="row">
+        <label>Peso hoy (kg)<input type="number" step="0.1" id="peso"></label>
+        <label>Altura (cm)<input type="number" id="altura"></label>
+        <label>Edad<input type="number" id="edad"></label>
+        <label>Sexo<select id="sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></label>
+      </div>
+      <button id="save-cuerpo">Guardar datos</button>
+      <p id="cuerpo-out" class="muted"></p>
+      <h3>Últimos pesos</h3>
+      <ul id="hist-peso"></ul>
+    </div>
+  </section>
+
+  <section id="t-gym" hidden>
+    <div class="card">
+      <h2>Importar entrenos</h2>
+      <p class="muted">Sube el CSV que exporta tu app del gimnasio. Puedes subirlo cada semana: no repite sesiones.</p>
+      <input type="file" id="csv" accept=".csv,text/csv">
+      <p id="gym-resumen" class="muted"></p>
+    </div>
+    <div class="card">
+      <h2>Progreso por ejercicio</h2>
+      <select id="ex-sel"></select>
+      <ul id="ex-hist"></ul>
+    </div>
+    <div class="card">
+      <h2>Últimas sesiones</h2>
+      <ul id="sesiones"></ul>
+    </div>
+  </section>
+
+  <section id="t-ajustes" hidden>
+    <div class="card">
+      <h2>Recordatorios</h2>
+      <p class="muted">Al abrir la app te avisa de qué datos llevan más tiempo sin actualizar.</p>
+      <div class="row">
+        <label>Avisar si pasan
+          <select id="cada"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option><option value="7">7 días</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Datos</h2>
+      <p class="muted">Todo se guarda en este navegador. Si cambias de dispositivo, empezarás de cero.</p>
+      <button id="borrar" style="background:#c0392b">Borrar todos mis datos</button>
+    </div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+
+<script>
+const MESES={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+// [kcal, proteína, carbos, grasa] por 100 g; el 5º valor es gramos por unidad.
+// Valores aproximados: revisa la etiqueta de tus productos si necesitas precisión.
+const FOODS={
+ "pollo":[120,23,0,2.6],"pavo":[110,24,0,1.5],"ternera picada":[190,20,0,12],"salmon":[208,20,0,13],
+ "atun en lata":[116,26,0,1],"huevo":[143,12.6,0.7,9.5,60],"arroz":[130,2.7,28,0.3],"pasta":[158,5.8,31,0.9],
+ "pan integral":[250,9,45,3.5],"pan":[265,9,49,3.2],"patata":[87,1.9,20,0.1],"avena":[370,13,59,7],
+ "lentejas":[116,9,20,0.4],"garbanzos":[164,9,27,2.6],"leche":[64,3.3,4.7,3.6],"yogur natural":[60,3.5,4.7,3.2],
+ "queso fresco":[98,11,3.4,4.3],"platano":[89,1.1,23,0.3,120],"manzana":[52,0.3,14,0.2,180],
+ "almendras":[579,21,22,50],"aceite de oliva":[884,0,0,100],"tomate":[18,0.9,3.9,0.2],
+ "brocoli":[34,2.8,7,0.4],"proteina whey":[400,80,8,6]
+};
+const hoyKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const toDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+const diasDesde=k=>k?Math.round((toDate(hoyKey())-toDate(k))/864e5):Infinity;
+const r1=n=>Math.round(n*10)/10;
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const $=id=>document.getElementById(id);
+function el(t,p={},ch=[]){const e=document.createElement(t);for(const k in p){if(k in e)e[k]=p[k];else e.setAttribute(k,p[k]);}(Array.isArray(ch)?ch:[ch]).forEach(c=>e.append(c));return e;}
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2500);}
+
+function load(){
+  try{const x=JSON.parse(localStorage.getItem('rutina-v1'));if(x)return x;}catch(e){}
+  return {meals:{},sueno:{},peso:[],altura:'',edad:'',sexo:'h',gym:[],gymImport:null,custom:{},cada:1};
+}
+let S=load();
+function save(){try{localStorage.setItem('rutina-v1',JSON.stringify(S));}catch(e){toast('No se pudo guardar en este navegador');}}
+
+function allFoods(){
+  const o={};
+  for(const k in FOODS)o[k]={v:FOODS[k].slice(0,4),u:FOODS[k][4]||null};
+  for(const k in S.custom)o[k]={v:S.custom[k],u:null};
+  return o;
+}
+function findFood(n){
+  const all=allFoods();const keys=Object.keys(all).sort((a,b)=>b.length-a.length);
+  const s=n.replace(/s$/,'');
+  if(all[n])return {key:n,...all[n]};
+  for(const k of keys)if(k===s)return {key:k,...all[k]};
+  for(const k of keys)if(k.length>=4&&(n.includes(k)||s.includes(k)))return {key:k,...all[k]};
+  return null;
+}
+function parseMeal(text){
+  return text.split(/[,;\n]| y /i).map(s=>s.trim()).filter(Boolean).map(s=>{
+    let qty=null,unit='',name=s;
+    let m=s.match(/^(\d+(?:[.,]\d+)?)\s*(g|gr|gramos|ml|ud|uds|unidades?)?\s*(?:de\s+)?(.+)$/i);
+    if(m){qty=parseFloat(m[1].replace(',','.'));unit=norm(m[2]||'');name=m[3];}
+    else{m=s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(g|gr|ml|ud|uds)?$/i);if(m){name=m[1];qty=parseFloat(m[2].replace(',','.'));unit=norm(m[3]||'');}}
+    name=norm(name);
+    const f=findFood(name);
+    let g;
+    if(qty===null)g=f&&f.u?f.u:100;
+    else if(/^(g|gr|gramos|ml)$/.test(unit))g=qty;
+    else if(/^(ud|uds|unidades?)$/.test(unit))g=qty*((f&&f.u)||100);
+    else g=f&&f.u?qty*f.u:qty;
+    return {n:name,key:f?f.key:name,g,f};
+  });
+}
+function calc(f,g){
+  if(!f||!f.v)return {k:null,p:null,c:null,gr:null};
+  const [k,p,c,gr]=f.v;const x=g/100;
+  return {k:r1(k*x),p:r1(p*x),c:r1(c*x),gr:r1(gr*x)};
+}
+function addMeal(){
+  const txt=$('comida-txt').value;if(!txt.trim())return;
+  const d=hoyKey();S.meals[d]=S.meals[d]||[];
+  for(const it of parseMeal(txt)){
+    S.meals[d].push({n:it.n.charAt(0).toUpperCase()+it.n.slice(1),key:it.key,g:r1(it.g),...calc(it.f,it.g)});
+  }
+  $('comida-txt').value='';save();renderHoy();
+}
+function completar(key,vals){
+  S.custom[key]=vals;
+  for(const d in S.meals)for(const it of S.meals[d])if(it.key===key)Object.assign(it,calc({v:vals},it.g));
+  save();renderHoy();
+}
+function gasto(){
+  const last=S.peso.at(-1);const cm=parseFloat(S.altura),a=parseFloat(S.edad);
+  if(!last||!cm||!a)return null;
+  const bmr=10*last.kg+6.25*cm-5*a+(S.sexo==='h'?5:-161);
+  return Math.round(bmr*1.5);
+}
+function renderHoy(){
+  const d=hoyKey();const items=S.meals[d]||[];
+  const ul=$('lista-comidas');ul.replaceChildren();
+  items.forEach((it,i)=>{
+    ul.append(el('li',{},[
+      el('span',{},it.n+' · '+it.g+' g'),
+      el('small',{},it.k==null?' sin datos':' '+Math.round(it.k)+' kcal · P '+it.p+' g · C '+it.c+' g · G '+it.gr+' g'),
+      el('button',{className:'x',title:'Quitar',onclick:()=>{items.splice(i,1);save();renderHoy();}},'×')
+    ]));
+  });
+  const pend=$('pendientes');pend.replaceChildren();
+  [...new Set(items.filter(i=>i.k==null).map(i=>i.key))].forEach(key=>{
+    const ins=['kcal','proteína g','carbos g','grasa g'].map(ph=>el('input',{type:'number',step:'any',placeholder:ph}));
+    pend.append(el('div',{className:'pend'},[
+      el('p',{},'No conozco «'+key+'». Dime sus valores por 100 g (de la etiqueta):'),
+      ...ins,
+      el('button',{onclick:()=>completar(key,ins.map(x=>parseFloat(x.value)||0))},'Guardar')
+    ]));
+  });
+  const tot=items.filter(i=>i.k!=null).reduce((a,i)=>({k:a.k+i.k,p:a.p+i.p,c:a.c+i.c,gr:a.gr+i.gr}),{k:0,p:0,c:0,gr:0});
+  const obj=gasto();
+  $('totales').textContent='Total: '+Math.round(tot.k)+' kcal · proteína '+r1(tot.p)+' g · carbos '+r1(tot.c)+' g · grasa '+r1(tot.gr)+' g'+(obj?' · gasto estimado '+obj+' kcal':'');
+  renderSueno();
+}
+function mm(t){const [h,m]=t.split(':').map(Number);return h*60+m;}
+function saveSueno(){
+  const ini=$('s-ini').value,fin=$('s-fin').value;if(!ini||!fin){toast('Pon la hora de acostarte y de levantarte');return;}
+  const h=r1(((mm(fin)-mm(ini)+1440)%1440)/60);
+  S.sueno[hoyKey()]={ini,fin,h};save();renderSueno();
+}
+function renderSueno(){
+  const s=S.sueno[hoyKey()];
+  const keys=Object.keys(S.sueno).sort().slice(-7);
+  const avg=keys.length?r1(keys.reduce((a,k)=>a+S.sueno[k].h,0)/keys.length):null;
+  $('sueno-out').textContent=s?'Hoy: '+s.h+' h dormidas'+(avg?' · media últimos 7 días: '+avg+' h':''):'Se guarda en la fecha en que te levantas.';
+}
+function saveCuerpo(){
+  S.altura=$('altura').value;S.edad=$('edad').value;S.sexo=$('sexo').value;
+  const kg=parseFloat($('peso').value);
+  if(kg){S.peso=S.peso.filter(x=>x.d!==hoyKey());S.peso.push({d:hoyKey(),kg});S.peso.sort((a,b)=>a.d<b.d?-1:1);$('peso').value='';}
+  save();renderCuerpo();toast('Datos guardados');
+}
+function renderCuerpo(){
+  $('altura').value=S.altura;$('edad').value=S.edad;$('sexo').value=S.sexo;
+  const last=S.peso.at(-1);const cm=parseFloat(S.altura);const out=[];
+  if(last&&cm)out.push('IMC: '+r1(last.kg/((cm/100)**2)));
+  const g=gasto();if(g)out.push('Gasto estimado: '+g+' kcal/día (×1,5)');
+  $('cuerpo-out').textContent=out.join(' · ')||'Añade peso, altura y edad para ver IMC y gasto estimado.';
+  const ul=$('hist-peso');ul.replaceChildren();
+  S.peso.slice(-8).reverse().forEach(x=>ul.append(el('li',{},x.d+' · '+x.kg+' kg')));
+}
+function parseCSV(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;
+    else if(c===',' ){row.push(f);f='';}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}
+    else if(c!=='\r')f+=c;
+  }
+  if(f||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+function pdate(s){
+  const m=String(s).match(/(\d+)\s+(\w+)\.?\s+(\d{4}),?\s+(\d+):(\d+)/);if(!m)return null;
+  const mes=MESES[norm(m[2]).slice(0,3)];if(mes===undefined)return null;
+  return new Date(+m[3],mes,+m[1],+m[4],+m[5]);
+}
+async function importCSV(file){
+  const text=(await file.text()).replace(/^\uFEFF/,'');
+  const rows=parseCSV(text).filter(r=>r.length>1);
+  if(rows.length<2){toast('El CSV está vacío');return;}
+  const h=rows[0].map(x=>x.trim());const ix=n=>h.indexOf(n);
+  if(['start_time','end_time','exercise_title','weight_kg','reps','set_type'].some(n=>ix(n)<0)){toast('No reconozco el formato de ese CSV');return;}
+  const map={};
+  for(const r of rows.slice(1)){
+    const g=n=>(r[ix(n)]??'').trim();
+    const st=pdate(g('start_time'));if(!st)continue;
+    const title=g('title')||'Entreno';const key=g('start_time')+'|'+title;
+    const s=map[key]||(map[key]={key,title,iso:st.toISOString(),dur:0,sets:0,vol:0,ex:{}});
+    const en=pdate(g('end_time'));if(en)s.dur=Math.round((en-st)/6e4);
+    const name=g('exercise_title');if(!name||g('set_type')==='warmup')continue;
+    const w=parseFloat(g('weight_kg')),rp=parseInt(g('reps'),10);
+    if(isNaN(w)&&isNaN(rp))continue;
+    s.sets++;if(!isNaN(w)&&!isNaN(rp))s.vol+=w*rp;
+    (s.ex[name]=s.ex[name]||[]).push({w:isNaN(w)?0:w,r:isNaN(rp)?0:rp});
+  }
+  const existentes=new Set(S.gym.map(s=>s.key));let add=0;
+  for(const s of Object.values(map))if(!existentes.has(s.key)){S.gym.push(s);add++;}
+  S.gym.sort((a,b)=>a.iso<b.iso?1:-1);
+  S.gymImport=hoyKey();save();renderGym();
+  toast(add+' sesiones nuevas importadas');
+}
+function renderGym(){
+  const ses=S.gym;const res=$('gym-resumen');
+  if(!ses.length){res.textContent='Aún no has importado entrenos.';$('ex-hist').replaceChildren();$('sesiones').replaceChildren();$('ex-sel').replaceChildren();return;}
+  const semanas=Math.max(1,(Date.now()-new Date(ses.at(-1).iso))/(7*864e5));
+  res.textContent=ses.length+' sesiones · '+r1(ses.length/semanas)+' por semana de media · volumen medio '+Math.round(ses.reduce((a,s)=>a+s.vol,0)/ses.length)+' kg por sesión · última: '+new Date(ses[0].iso).toLocaleDateString('es-ES');
+  const names=[...new Set(ses.flatMap(s=>Object.keys(s.ex)))].sort();
+  const sel=$('ex-sel');const prev=sel.value;
+  sel.replaceChildren(...names.map(n=>el('option',{value:n},n)));
+  if(names.includes(prev))sel.value=prev;
+  showEx();
+  const ul=$('sesiones');ul.replaceChildren();
+  ses.slice(0,10).forEach(s=>ul.append(el('li',{},new Date(s.iso).toLocaleDateString('es-ES')+' · '+s.title+' · '+s.dur+' min · '+s.sets+' series · '+Math.round(s.vol)+' kg')));
+}
+function showEx(){
+  const n=$('ex-sel').value;const ul=$('ex-hist');ul.replaceChildren();
+  S.gym.filter(s=>s.ex[n]).slice().reverse().forEach(s=>{
+    const sets=s.ex[n];
+    const best=sets.reduce((a,b)=>(b.w*(1+b.r/30))>(a.w*(1+a.r/30))?b:a);
+    ul.append(el('li',{},new Date(s.iso).toLocaleDateString('es-ES')+' · '+sets.length+' series · mejor '+best.w+' kg x'+best.r+' · 1RM est. '+Math.round(best.w*(1+best.r/30))+' kg'));
+  });
+}
+function renderAviso(){
+  const items=[
+    ['peso',S.peso.at(-1)?.d],
+    ['sueño',Object.keys(S.sueno).sort().at(-1)],
+    ['comidas',Object.keys(S.meals).filter(d=>S.meals[d].length).sort().at(-1)],
+    ['entrenos (CSV)',S.gymImport]
+  ];
+  const viejos=items.filter(([,d])=>diasDesde(d)>=S.cada).map(([n,d])=>n+(d?' (hace '+diasDesde(d)+' días)':' (nunca)'));
+  const a=$('aviso');a.replaceChildren();
+  if(viejos.length)a.append(el('div',{className:'aviso'},'Toca actualizar: '+viejos.join(', ')+'.'));
+}
+function renderAll(){
+  renderHoy();renderCuerpo();renderGym();renderAviso();
+  $('cada').value=String(S.cada);
+}
+$('fecha').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+$('add-comida').onclick=addMeal;
+$('comida-txt').onkeydown=e=>{if(e.key==='Enter')addMeal();};
+$('save-sueno').onclick=saveSueno;
+$('save-cuerpo').onclick=saveCuerpo;
+$('csv').onchange=e=>{const f=e.target.files[0];if(f)importCSV(f);};
+$('ex-sel').onchange=showEx;
+$('cada').onchange=()=>{S.cada=+$('cada').value;save();renderAviso();};
+let borrarOk=0;
+$('borrar').onclick=()=>{
+  if(!borrarOk){borrarOk=1;$('borrar').textContent='Pulsa otra vez para borrar TODO';setTimeout(()=>{borrarOk=0;$('borrar').textContent='Borrar todos mis datos';},4000);return;}
+  S={meals:{},sueno:{},peso:[],altura:'',edad:'',sexo:'h',gym:[],gymImport:null,custom:{},cada:1};
+  save();renderAll();toast('Datos borrados');
+};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
+});
+let sampleFn=null,fotoItems=[];
+(window.claude?.use?.('sample')??Promise.resolve(null)).then(async s=>{
+  if(!s)return;
+  try{const lim=await s.limits();if(lim.images){sampleFn=s;$('foto-card').hidden=false;}}catch(e){}
+});
+async function analizarFoto(f){
+  if(!f||!sampleFn){toast('Elige una foto primero');return;}
+  $('foto-out').textContent='Analizando la foto…';
+  $('foto-add').hidden=true;
+  try{
+    const r=await sampleFn.json('Identifica los alimentos de la foto y estima su cantidad en gramos. Responde solo con JSON: {"items":[{"name":"nombre sencillo en español","grams":número}],"note":"supuestos o dudas (aceite, salsas, porciones)"}. Usa nombres sencillos como pollo, arroz, huevo, plátano o pan integral.',{images:[f],modelTier:'quick',cache:false});
+    fotoItems=(r.items||[]).filter(x=>x&&x.name&&x.grams>0);
+    if(!fotoItems.length){$('foto-out').textContent='No he identificado alimentos en la foto.';return;}
+    $('foto-out').textContent=fotoItems.map(x=>x.name+' '+Math.round(x.grams)+' g').join(', ')+(r.note?' · '+r.note:'')+'. Revísalo antes de añadirlo.';
+    $('foto-add').hidden=false;
+  }catch(e){
+    $('foto-out').textContent=e&&e.code==='rate_limited'?'Has alcanzado el límite de análisis por ahora. Prueba más tarde.':'No pude analizar la foto. Inténtalo de nuevo.';
+  }
+}
+function anadirFoto(){
+  if(!fotoItems.length)return;
+  $('comida-txt').value=fotoItems.map(x=>Math.round(x.grams)+' g '+x.name).join(', ');
+  addMeal();
+  fotoItems=[];$('foto-out').textContent='Añadido a comidas de hoy.';$('foto-add').hidden=true;
+}
+$('foto-cam-btn').onclick=()=>$('foto-cam').click();
+$('foto-gal-btn').onclick=()=>$('foto').click();
+const alElegir=e=>{const f=e.target.files[0];e.target.value='';analizarFoto(f);};
+$('foto').onchange=alElegir;
+$('foto-cam').onchange=alElegir;
+$('foto-add').onclick=anadirFoto;
+renderAll();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
